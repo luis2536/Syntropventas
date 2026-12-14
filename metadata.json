@@ -1,0 +1,6 @@
+{
+  "name": "Cintrope AI",
+  "description": "Cintrope AI-Enterprise SaaS Core: Universal multi-tenant POS, Shift management, Gemini AI Core, GPS tracking, and Financial Reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

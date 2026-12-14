@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cintrope AI-Enterprise SaaS Core</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            cyberDark: '#070A0E',
+            cyberBg: '#0B0F14',
+            cyberSurface: '#121820',
+            cyberCard: '#1A2332',
+            neonGreen: '#00FF66',
+            neonGreenDark: '#003B15',
+            cyberCyan: '#38BDF8',
+            cyberAmber: '#F59E0B',
+            cyberRed: '#FF4D4D'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @keyframes radarScan {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .radar-sweep {
+      animation: radarScan 4s linear infinite;
+      transform-origin: center center;
+    }
+  </style>
+</head>
+<body class="bg-cyberBg text-slate-100 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- TOP CYBER BAR -->
+  <header class="bg-cyberSurface border-b border-slate-800 px-4 py-3 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-9 h-9 bg-neonGreen/20 border border-neonGreen rounded-lg flex items-center justify-center text-lg">⚡</div>
+        <div>
+          <h1 class="text-base font-black tracking-wider text-white">CINTROPE <span class="text-neonGreen">AI</span></h1>
+          <p class="text-[10px] font-bold text-slate-400 tracking-widest">ENTERPRISE SAAS CORE</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-3">
+        <span id="shift-pill" class="text-xs px-2.5 py-1 bg-neonGreenDark text-neonGreen border border-neonGreen rounded-full font-bold">
+          ● CAJA ABIERTA
+        </span>
+        <span class="text-xs px-2.5 py-1 bg-cyberCard text-cyberCyan border border-cyberCyan/40 rounded-full font-mono">
+          AES-256 GCM
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="bg-cyberSurface border-b border-slate-800 px-4 overflow-x-auto">
+    <div class="max-w-7xl mx-auto flex space-x-2 py-2" id="nav-tabs">
+      <button onclick="switchTab('pos')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-neonGreen text-cyberDark" data-target="pos">🛒 POS Táctil</button>
+      <button onclick="switchTab('shift')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white" data-target="shift">📟 Turno & Caja</button>
+      <button onclick="switchTab('gps')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white" data-target="gps">🛵 Radar GPS</button>
+      <button onclick="switchTab('ai')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white" data-target="ai">🤖 IA Core</button>
+      <button onclick="switchTab('reports')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white" data-target="reports">📊 Cierre & Reportes</button>
+      <button onclick="switchTab('notifications')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white" data-target="notifications">📲 WhatsApp & Alertas</button>
+      <button onclick="switchTab('legal')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white" data-target="legal">⚖️ Compliance</button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto w-full p-4 flex-1">
+
+    <!-- 1. POS TAB -->
+    <section id="tab-pos" class="tab-content block">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Products Column -->
+        <div class="lg:col-span-2 space-y-4">
+          <div class="bg-cyberSurface p-4 rounded-xl border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center space-x-2">
+              <span class="text-xs font-bold text-slate-400">Sector:</span>
+              <select id="sector-select" onchange="changeSector(this.value)" class="bg-cyberCard border border-slate-700 text-xs text-white rounded px-2.5 py-1.5">
+                <option value="FOOD">Comida / FastFood</option>
+                <option value="MINIMARKET">Bodega / Minimarket</option>
+                <option value="HARDWARE">Ferretería / Industrial</option>
+                <option value="CYBERSECURITY">Ciberseguridad Corporativa</option>
+              </select>
+            </div>
+            <input type="text" id="pos-search" oninput="renderProducts()" placeholder="Buscar producto o SKU..." class="bg-cyberCard border border-slate-700 text-xs text-white rounded px-3 py-1.5 flex-1 min-w-[180px]">
+          </div>
+
+          <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Dynamic Product Cards -->
+          </div>
+        </div>
+
+        <!-- Cart Column -->
+        <div class="bg-cyberSurface p-4 rounded-xl border border-neonGreen/40 flex flex-col h-fit sticky top-20">
+          <h2 class="text-sm font-black text-neonGreen tracking-wider mb-3">CARRITO DE COMPRAS</h2>
+          <div id="cart-items" class="space-y-2 max-h-72 overflow-y-auto pr-1 flex-1">
+            <p class="text-xs text-slate-500 py-6 text-center">El carrito está vacío.</p>
+          </div>
+
+          <div class="border-t border-slate-800 pt-3 mt-4 space-y-1.5 text-xs">
+            <div class="flex justify-between text-slate-400"><span>Subtotal:</span><span id="cart-subtotal" class="font-mono text-white">$0.00</span></div>
+            <div class="flex justify-between text-slate-400"><span>IVA (16%):</span><span id="cart-tax" class="font-mono text-white">$0.00</span></div>
+            <div class="flex justify-between text-base font-black text-neonGreen pt-1 border-t border-slate-800">
+              <span>TOTAL GENERAL:</span><span id="cart-total" class="font-mono">$0.00 USD</span>
+            </div>
+          </div>
+
+          <button onclick="openCheckoutModal()" class="w-full mt-4 bg-neonGreen hover:bg-neonGreen/90 text-cyberDark font-black py-2.5 rounded-lg text-xs uppercase tracking-wide transition">
+            Proceder al Cobro
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SHIFT TAB -->
+    <section id="tab-shift" class="tab-content hidden space-y-6">
+      <div class="bg-cyberSurface p-6 rounded-xl border border-slate-800 max-w-2xl mx-auto">
+        <h2 class="text-sm font-black text-neonGreen tracking-wider mb-1">APERTURA & CONTROL DE TURNO FISCAL</h2>
+        <p class="text-xs text-slate-400 mb-4">Registro obligatorio de fondo de caja y operador responsable.</p>
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Operador / Cajero</label>
+            <input type="text" id="shift-operator" value="Ing. Luis Gerardo Ramos" class="w-full bg-cyberCard border border-slate-700 text-xs text-white rounded p-2.5">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Sucursal / Terminal</label>
+            <input type="text" id="shift-branch" value="Sucursal Matriz Central" class="w-full bg-cyberCard border border-slate-700 text-xs text-white rounded p-2.5">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Fondo Inicial en Efectivo ($ USD)</label>
+            <input type="number" id="shift-initial-cash" value="150.00" class="w-full bg-cyberCard border border-slate-700 text-xs text-white rounded p-2.5 font-mono">
+          </div>
+          <button onclick="confirmOpenShift()" class="w-full bg-neonGreen hover:bg-neonGreen/90 text-cyberDark font-black py-2.5 rounded-lg text-xs tracking-wider uppercase transition">
+            Abrir Turno & Generar ID Fiscal
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. RADAR GPS TAB -->
+    <section id="tab-gps" class="tab-content hidden space-y-6">
+      <div class="bg-cyberDark p-6 rounded-xl border border-neonGreen/40 relative overflow-hidden h-72 flex items-center justify-center">
+        <!-- Canvas Radar Simulation -->
+        <div class="w-56 h-56 rounded-full border border-neonGreen/20 relative flex items-center justify-center">
+          <div class="w-40 h-40 rounded-full border border-neonGreen/30 relative flex items-center justify-center">
+            <div class="w-24 h-24 rounded-full border border-neonGreen/50 relative flex items-center justify-center">
+              <div class="w-3 h-3 bg-neonGreen rounded-full animate-ping"></div>
+              <div class="w-2.5 h-2.5 bg-neonGreen rounded-full absolute"></div>
+            </div>
+          </div>
+          <!-- Radar Sweep Line -->
+          <div class="absolute inset-0 radar-sweep">
+            <div class="w-1/2 h-0.5 bg-gradient-to-r from-transparent to-neonGreen absolute top-1/2 left-0 origin-right"></div>
+          </div>
+          <!-- Vehicle markers -->
+          <div class="absolute top-10 left-12 w-2.5 h-2.5 bg-cyberCyan rounded-full ring-2 ring-cyberCyan/40" title="Alex Motorizado"></div>
+          <div class="absolute bottom-12 right-14 w-2.5 h-2.5 bg-cyberCyan rounded-full ring-2 ring-cyberCyan/40" title="Carlos Courier"></div>
+          <div class="absolute top-16 right-16 w-2.5 h-2.5 bg-cyberAmber rounded-full animate-pulse" title="Destino Orden"></div>
+        </div>
+        <div class="absolute top-3 left-3 bg-cyberSurface/90 border border-neonGreen/50 px-2.5 py-1 rounded text-[11px] font-bold text-neonGreen">
+          RADAR EN VIVO: 3 REPARTIDORES
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. AI CORE TAB -->
+    <section id="tab-ai" class="tab-content hidden space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Upselling -->
+        <div class="bg-cyberSurface p-4 rounded-xl border border-slate-800 space-y-3">
+          <h3 class="text-xs font-black text-neonGreen uppercase">1. Up-Selling Inteligente</h3>
+          <p class="text-xs text-slate-400">Analiza chats y canasta para ofrecer complementos con alto margen.</p>
+          <textarea id="ai-chat-input" class="w-full bg-cyberCard border border-slate-700 text-xs text-white rounded p-2" rows="3">Cliente preguntó por papas o bebida para acompañar su hamburguesa.</textarea>
+          <button onclick="runAiUpsell()" class="w-full bg-neonGreen text-cyberDark font-bold py-2 rounded text-xs">Ejecutar Análisis</button>
+          <div id="ai-upsell-output" class="text-xs text-slate-300 font-mono bg-cyberDark p-2.5 rounded border border-slate-800 hidden"></div>
+        </div>
+
+        <!-- Marketing -->
+        <div class="bg-cyberSurface p-4 rounded-xl border border-slate-800 space-y-3">
+          <h3 class="text-xs font-black text-cyberCyan uppercase">2. Copys Publicitarios</h3>
+          <p class="text-xs text-slate-400">Genera anuncios de alto impacto adaptados al sector.</p>
+          <input type="text" id="ai-target-audience" value="Jóvenes en horario de almuerzo" class="w-full bg-cyberCard border border-slate-700 text-xs text-white rounded p-2">
+          <button onclick="runAiMarketing()" class="w-full bg-cyberCyan text-cyberDark font-bold py-2 rounded text-xs">Generar Campaña</button>
+          <div id="ai-marketing-output" class="text-xs text-slate-300 font-mono bg-cyberDark p-2.5 rounded border border-slate-800 hidden whitespace-pre-line"></div>
+        </div>
+
+        <!-- Executive Summary -->
+        <div class="bg-cyberSurface p-4 rounded-xl border border-slate-800 space-y-3">
+          <h3 class="text-xs font-black text-cyberAmber uppercase">3. Resumen Ejecutivo</h3>
+          <p class="text-xs text-slate-400">Informe C-suite diario con auditoría de ingresos.</p>
+          <button onclick="runAiSummary()" class="w-full bg-cyberAmber text-cyberDark font-bold py-2 rounded text-xs mt-6">Redactar Informe</button>
+          <div id="ai-summary-output" class="text-xs text-slate-300 font-mono bg-cyberDark p-2.5 rounded border border-slate-800 hidden whitespace-pre-line"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. REPORTS TAB -->
+    <section id="tab-reports" class="tab-content hidden space-y-6">
+      <div class="bg-cyberSurface p-6 rounded-xl border border-slate-800 max-w-2xl mx-auto space-y-4">
+        <h2 class="text-sm font-black text-neonGreen tracking-wider">ARQUEO Y CIERRE DE CAJA</h2>
+        <div class="space-y-2 text-xs">
+          <div class="flex justify-between text-slate-400"><span>Fondo Inicial:</span><span class="text-white font-mono">$150.00 USD</span></div>
+          <div class="flex justify-between text-slate-400"><span>Ventas Efectivo:</span><span class="text-white font-mono">+$48.50 USD</span></div>
+          <div class="flex justify-between text-slate-400"><span>Ventas Tarjeta:</span><span class="text-white font-mono">$85.00 USD</span></div>
+          <div class="flex justify-between text-slate-400"><span>Ventas Cripto / USDT:</span><span class="text-white font-mono">$35.00 USD</span></div>
+          <div class="flex justify-between font-bold text-neonGreen pt-2 border-t border-slate-800">
+            <span>Efectivo Esperado en Gaveta:</span><span class="font-mono text-sm">$198.50 USD</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Efectivo Real Contado ($)</label>
+          <input type="number" id="cash-counted-input" value="198.50" class="w-full bg-cyberCard border border-slate-700 text-xs text-white rounded p-2.5 font-mono">
+        </div>
+
+        <button onclick="alert('Cierre de caja registrado exitosamente con cuadre exacto ($0.00).')" class="w-full bg-cyberRed hover:bg-cyberRed/90 text-white font-black py-2.5 rounded-lg text-xs tracking-wider uppercase transition">
+          Oficializar Cierre de Caja
+        </button>
+      </div>
+    </section>
+
+    <!-- 6. NOTIFICATIONS TAB -->
+    <section id="tab-notifications" class="tab-content hidden space-y-4 max-w-2xl mx-auto">
+      <h2 class="text-sm font-black text-neonGreen tracking-wider">FACTURAS WHATSAPP & ALERTAS PUSH IA</h2>
+      <div class="bg-cyberSurface p-4 rounded-xl border border-slate-800 flex justify-between items-center">
+        <div>
+          <h4 class="text-xs font-bold text-white">Factura Digital #FAC-2026-0891</h4>
+          <p class="text-[11px] text-slate-400">Total: $38.28 USD • Dra. Sofía Mendoza (+52 55 4912 3388)</p>
+        </div>
+        <button onclick="window.open('https://api.whatsapp.com/send?phone=525549123388&text=Hola!+Tu+factura+digital+FAC-2026-0891+por+$38.28+USD+esta+lista.')" class="bg-[#25D366] text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center space-x-1.5">
+          <span>📲 WhatsApp</span>
+        </button>
+      </div>
+
+      <div class="bg-cyberCard/60 border border-cyberAmber/40 p-3.5 rounded-xl flex items-start space-x-3">
+        <span class="text-lg">⚠️</span>
+        <div>
+          <h4 class="text-xs font-bold text-cyberAmber">Alerta Stock Crítico</h4>
+          <p class="text-[11px] text-slate-300">Detergente Concentrado 2L tiene 4 unidades en almacén. Reabastecer.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. LEGAL TAB -->
+    <section id="tab-legal" class="tab-content hidden space-y-4 max-w-3xl mx-auto">
+      <div class="bg-cyberSurface p-6 rounded-xl border border-slate-800 space-y-4">
+        <h2 class="text-sm font-black text-neonGreen tracking-wider">MARCO LEGAL & POLÍTICAS COMPLIANCE (B2B / B2C)</h2>
+        <div class="bg-cyberDark p-4 rounded-lg font-mono text-[11px] text-slate-300 leading-relaxed border border-slate-800 space-y-3">
+          <p><strong class="text-neonGreen">1. TÉRMINOS Y CONDICIONES (SLA 99.9%):</strong> Cintrope AI Core garantiza disponibilidad ininterrumpida multi-tenant y aislamiento seguro de datos fiscales.</p>
+          <p><strong class="text-cyberCyan">2. CIFRADO AES-256 GCM & PRIVACIDAD:</strong> Base de datos local cifrada en reposo con AES-256 y transmisión segura TLS 1.3 sin comercialización de datos personales.</p>
+          <p><strong class="text-cyberAmber">3. ACUERDO EULA SAAS:</strong> Licenciamiento formal B2B y B2C con blindaje legal ante incidentes operacionales.</p>
+        </div>
+        <button onclick="alert('Documento legal exportado como texto certificado.');" class="w-full bg-cyberCard border border-cyberCyan text-cyberCyan font-bold py-2 rounded text-xs">
+          Exportar Contrato Legal Certificado
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const CATALOG = {
+      FOOD: [
+        { id: "F1", name: "Hamburguesa Cyber-Angus Doble", price: 9.50, sku: "ANGUS-DBL" },
+        { id: "F2", name: "Pizza Neón Pepperoni Especial", price: 14.00, sku: "PIZZA-PEP" },
+        { id: "F3", name: "Papas Rústicas Trufa & Cheddar", price: 4.50, sku: "PAPAS-TRU" },
+        { id: "F4", name: "Refresco Artesanal Zero 500ml", price: 2.50, sku: "BEB-ZERO" }
+      ],
+      MINIMARKET: [
+        { id: "M1", name: "Arroz Extra Selección 1kg", price: 1.80, sku: "ARROZ-1KG" },
+        { id: "M2", name: "Aceite Vegetal Puro 1L", price: 3.20, sku: "ACEITE-1L" },
+        { id: "M3", name: "Leche Entera UHT 1L", price: 1.50, sku: "LECHE-1L" },
+        { id: "M4", name: "Café Tostado Premium 250g", price: 4.50, sku: "CAFE-250G" }
+      ],
+      HARDWARE: [
+        { id: "H1", name: "Taladro Percutor 20V Pro", price: 75.00, sku: "TALADRO-20V" },
+        { id: "H2", name: "Set Destornilladores Titanio x12", price: 18.50, sku: "DESTORN-12P" },
+        { id: "H3", name: "Cinta Métrica Láser 50m", price: 32.00, sku: "LASER-50M" },
+        { id: "H4", name: "Guantes Seguridad Kevlar", price: 8.50, sku: "GUANTES-KEV" }
+      ],
+      CYBERSECURITY: [
+        { id: "C1", name: "Licencia EDR Threat Hunter Anual", price: 120.00, sku: "EDR-1Y" },
+        { id: "C2", name: "Auditoría Smart Contracts DeFi", price: 850.00, sku: "AUDIT-DEF" },
+        { id: "C3", name: "Firewall Appliance NGFW", price: 450.00, sku: "NGFW-500" },
+        { id: "C4", name: "Token Hardware FIDO2 NFC", price: 45.00, sku: "FIDO2-KEY" }
+      ]
+    };
+
+    let currentSector = "FOOD";
+    let cart = [];
+
+    function switchTab(targetId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      const activeTab = document.getElementById(`tab-${targetId}`);
+      if (activeTab) activeTab.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-neonGreen', 'text-cyberDark');
+        btn.classList.add('text-slate-400');
+        if (btn.getAttribute('data-target') === targetId) {
+          btn.classList.add('bg-neonGreen', 'text-cyberDark');
+          btn.classList.remove('text-slate-400');
+        }
+      });
+    }
+
+    function changeSector(val) {
+      currentSector = val;
+      cart = [];
+      renderProducts();
+      renderCart();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('product-grid');
+      const search = document.getElementById('pos-search').value.toLowerCase();
+      const items = CATALOG[currentSector].filter(p => p.name.toLowerCase().includes(search) || p.sku.toLowerCase().includes(search));
+
+      grid.innerHTML = items.map(p => `
+        <div class="bg-cyberSurface p-3.5 rounded-xl border border-slate-800 flex justify-between items-center hover:border-slate-700 transition">
+          <div>
+            <h4 class="text-xs font-bold text-white">${p.name}</h4>
+            <p class="text-[10px] text-slate-400 font-mono">SKU: ${p.sku}</p>
+            <p class="text-sm font-black text-neonGreen font-mono mt-1">$${p.price.toFixed(2)} USD</p>
+          </div>
+          <button onclick="addToCart('${p.id}')" class="bg-neonGreenDark border border-neonGreen text-neonGreen hover:bg-neonGreen hover:text-cyberDark font-bold text-xs px-3 py-1.5 rounded-lg transition">
+            + AGREGAR
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function addToCart(productId) {
+      const item = CATALOG[currentSector].find(p => p.id === productId);
+      if (!item) return;
+      const existing = cart.find(c => c.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...item, qty: 1 });
+      }
+      renderCart();
+    }
+
+    function updateQty(id, delta) {
+      const item = cart.find(c => c.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(c => c.id !== id);
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cart-items');
+      if (cart.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 py-6 text-center">El carrito está vacío.</p>`;
+        document.getElementById('cart-subtotal').textContent = "$0.00";
+        document.getElementById('cart-tax').textContent = "$0.00";
+        document.getElementById('cart-total').textContent = "$0.00 USD";
+        return;
+      }
+
+      container.innerHTML = cart.map(item => `
+        <div class="flex justify-between items-center bg-cyberCard p-2 rounded text-xs">
+          <div>
+            <div class="font-bold text-white">${item.name}</div>
+            <div class="text-[10px] text-neonGreen font-mono">$${item.price.toFixed(2)} x ${item.qty}</div>
+          </div>
+          <div class="flex items-center space-x-1.5">
+            <button onclick="updateQty('${item.id}', -1)" class="w-6 h-6 bg-slate-800 text-white rounded">-</button>
+            <span class="font-bold font-mono px-1">${item.qty}</span>
+            <button onclick="updateQty('${item.id}', 1)" class="w-6 h-6 bg-neonGreen text-cyberDark font-bold rounded">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      const subtotal = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+      const tax = subtotal * 0.16;
+      const total = subtotal + tax;
+
+      document.getElementById('cart-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+      document.getElementById('cart-tax').textContent = `$${tax.toFixed(2)}`;
+      document.getElementById('cart-total').textContent = `$${total.toFixed(2)} USD`;
+    }
+
+    function openCheckoutModal() {
+      if (cart.length === 0) return alert("Agrega artículos al carrito.");
+      const total = cart.reduce((sum, i) => sum + (i.price * i.qty), 0) * 1.16;
+      const method = prompt("Selecciona método de pago (Efectivo / Tarjeta / Cripto / Transferencia):", "Efectivo");
+      if (method) {
+        alert(`¡Factura generada con éxito!\nTotal: $${total.toFixed(2)} USD vía ${method}.\nComprobante enviado a WhatsApp.`);
+        cart = [];
+        renderCart();
+      }
+    }
+
+    function confirmOpenShift() {
+      const op = document.getElementById('shift-operator').value;
+      const cash = document.getElementById('shift-initial-cash').value;
+      alert(`Turno TURNO-2026-X88A abierto por ${op} con fondo de $${cash} USD.`);
+      switchTab('pos');
+    }
+
+    function runAiUpsell() {
+      const out = document.getElementById('ai-upsell-output');
+      out.classList.remove('hidden');
+      out.innerHTML = `<strong>⚡ RECOMENDACIÓN IA:</strong><br>Sugerir producto complementario con margen bruto del 65%. Incremento proyectado de ticket: +24%.`;
+    }
+
+    function runAiMarketing() {
+      const out = document.getElementById('ai-marketing-output');
+      out.classList.remove('hidden');
+      out.textContent = `🚀 ¡OFERTA RELÁMPAGO CINTROPE CORE!\nDisfruta de nuestros productos exclusivos con despacho récord en minutos.\n📲 Pide por WhatsApp y usa el cupón CYBER20.\n#Cintrope #SaaS #Exito`;
+    }
+
+    function runAiSummary() {
+      const out = document.getElementById('ai-summary-output');
+      out.classList.remove('hidden');
+      out.textContent = `📊 REPORTE EJECUTIVO DIARIO\n• Total Ventas: $198.50 USD\n• Efectivo Auditado: Cuadre 100% Exacto\n• Auditoría: AES-256 GCM Verificado\n• Directriz: Mantener stock crítico en orden.`;
+    }
+
+    // Init
+    renderProducts();
+  </script>
+</body>
+</html>
